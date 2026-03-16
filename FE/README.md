@@ -1,5 +1,15 @@
 # React + Vite
 
+## Environment Variables
+
+Set API URL for frontend requests:
+
+```env
+VITE_API_URL=https://porto-kinop-be.vercel.app
+```
+
+Use `.env.production` for production build and `.env.local` for local override.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

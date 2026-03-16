@@ -61,6 +61,52 @@ $ npm run test:cov
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
+## Vercel + Prisma Postgres (Project Setup)
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set environment variables
+
+Set these variables in local `.env` and in Vercel Project Settings -> Environment Variables:
+
+```env
+DATABASE_URL="postgres://..."
+POSTGRES_URL="postgres://..."
+PRISMA_DATABASE_URL="postgres://..."
+JWT_SECRET="..."
+FRONTEND_URL="https://your-frontend-domain"
+PORT=3000
+```
+
+### 3. Apply Prisma migrations to production database
+
+```bash
+npm run prisma:migrate:deploy
+```
+
+### 4. (Optional) Migrate data from old DB to new DB
+
+```env
+SOURCE_DATABASE_URL="postgres://old-db"
+TARGET_DATABASE_URL="postgres://new-db"
+```
+
+```bash
+npm run prisma:migrate:data
+```
+
+### 5. Deploy backend to Vercel
+
+This project uses `api/index.ts` as the serverless entry and `vercel.json` for route mapping.
+
+```bash
+vercel --prod
+```
+
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
