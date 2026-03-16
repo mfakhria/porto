@@ -18,8 +18,20 @@ import { mkdirSync } from 'fs';
 import { AuthGuard } from '@nestjs/passport';
 import { ToolService } from './tool.service';
 
-const toolsUploadDir = join(__dirname, '..', '..', 'public', 'uploads', 'tools');
-mkdirSync(toolsUploadDir, { recursive: true });
+function resolveToolsUploadDir() {
+  const localDir = join(__dirname, '..', '..', 'public', 'uploads', 'tools');
+  try {
+    mkdirSync(localDir, { recursive: true });
+    return localDir;
+  } catch {
+    // Vercel serverless filesystem is read-only except /tmp.
+    const tmpDir = join('/tmp', 'uploads', 'tools');
+    mkdirSync(tmpDir, { recursive: true });
+    return tmpDir;
+  }
+}
+
+const toolsUploadDir = resolveToolsUploadDir();
 
 const storage = diskStorage({
   destination: toolsUploadDir,

@@ -18,8 +18,20 @@ import { mkdirSync } from 'fs';
 import { AuthGuard } from '@nestjs/passport';
 import { ProjectService } from './project.service';
 
-const projectsUploadDir = join(__dirname, '..', '..', 'public', 'uploads', 'projects');
-mkdirSync(projectsUploadDir, { recursive: true });
+function resolveProjectsUploadDir() {
+  const localDir = join(__dirname, '..', '..', 'public', 'uploads', 'projects');
+  try {
+    mkdirSync(localDir, { recursive: true });
+    return localDir;
+  } catch {
+    // Vercel serverless filesystem is read-only except /tmp.
+    const tmpDir = join('/tmp', 'uploads', 'projects');
+    mkdirSync(tmpDir, { recursive: true });
+    return tmpDir;
+  }
+}
+
+const projectsUploadDir = resolveProjectsUploadDir();
 
 @Controller('projects')
 export class ProjectController {
