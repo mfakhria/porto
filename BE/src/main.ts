@@ -5,6 +5,10 @@ import { AppModule } from './app.module';
 import { PrismaService } from './prisma/prisma.service';
 import { seedAdmin } from './seed/admin.seed';
 
+function normalizeOrigin(origin?: string) {
+  return (origin || '').replace(/\/$/, '');
+}
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -13,8 +17,13 @@ async function bootstrap() {
 
   app.useStaticAssets(join(__dirname, '..', 'public'));
 
+  const frontendOrigin = normalizeOrigin(process.env.FRONTEND_URL || 'http://localhost:5173');
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      return callback(null, normalizeOrigin(origin) === frontendOrigin);
+    },
+    credentials: true,
   });
 
   const port = process.env.PORT || 3000;

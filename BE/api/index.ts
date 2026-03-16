@@ -9,6 +9,10 @@ import { seedAdmin } from '../src/seed/admin.seed';
 
 let cachedServer: express.Express | null = null;
 
+function normalizeOrigin(origin?: string) {
+  return (origin || '').replace(/\/$/, '');
+}
+
 async function bootstrap(): Promise<express.Express> {
   const server = express();
   const app = await NestFactory.create<NestExpressApplication>(
@@ -20,8 +24,13 @@ async function bootstrap(): Promise<express.Express> {
   await seedAdmin(prisma);
 
   app.useStaticAssets(join(process.cwd(), 'public'));
+  const frontendOrigin = normalizeOrigin(process.env.FRONTEND_URL || 'http://localhost:5173');
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      return callback(null, normalizeOrigin(origin) === frontendOrigin);
+    },
+    credentials: true,
   });
 
   await app.init();
